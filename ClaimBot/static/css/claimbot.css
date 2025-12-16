@@ -1,0 +1,282 @@
+/* CLAIMBOT.CSS - מעודכן ל-RTL ועיצוב יצירתי */
+
+/* כללי RTL בסיסיים */
+body {
+    direction: rtl; /* קובע כיווניות מימין לשמאל */
+    text-align: right; /* יישור כללי לימין */
+}
+
+/* FONT - נשתמש כאן בשם קלאס מותאם לגופן עברי מודרני */
+/* נניח שהגופן 'Assistant' או 'Heebo' זמין ומוגדר כ-font-family גלובלי או בקלאס 'cb-font' */
+.cb-heading, .cb-card-title, .cb-font {
+    font-family: 'Assistant', sans-serif; /* החלף לגופן העברי שבו תרצה להשתמש */
+    font-weight: 700;
+}
+.cb-card-title { font-size: 1.25rem; }
+
+
+/* Smaller hero */
+.cb-hero-sm {
+    padding: 18px 20px !important;
+    text-align: right;
+    border-radius: 20px; /* עיגול גדול יותר למראה יוקרתי */
+}
+
+/* Main layout: left flow + right docs -> עבר לטור יחיד + היסטוריה בצד */
+/* נשנה את מבנה ה-grid כדי שיהיה טור אחד ראשי, והמסמכים בצד */
+.cb-dashboard-grid {
+    display: grid;
+    /* המסמכים בצד שמאל (1fr) והתוכן הראשי בצד ימין (2fr) */
+    grid-template-columns: 2fr 1fr;
+    gap: 20px; /* רווח גדול יותר */
+    align-items: start;
+}
+@media (max-width: 1100px) { /* שינוי נקודת שבירה לטאבלטים גדולים */
+    .cb-dashboard-grid { grid-template-columns: 1fr; }
+}
+
+/* Cards smaller + tighter */
+.cb-card {
+    padding: 20px !important; /* הגדלנו פדג פנימי קצת */
+    border-radius: 20px !important; /* עיגול יותר משמעותי */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04); /* הוספת צל קל */
+}
+.cb-card-title {
+    font-weight: 800; /* הדגשת כותרות */
+    margin-bottom: 16px;
+    color: #333; /* צבע כהה יותר */
+}
+
+
+/* Form Layouts */
+/* Step 1 grid (3 fields) */
+.cb-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+}
+@media (max-width: 992px) {
+    .cb-grid-3 { grid-template-columns: 1fr; }
+}
+/* Row 1, 2, 3 (2 fields) */
+.cb-grid-2{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px; /* רווח מוגדל */
+}
+@media (max-width: 992px){
+    .cb-grid-2{ grid-template-columns: 1fr; }
+}
+.cb-grid-1 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+
+/* Labels & Inputs: התאמה לעברית + הקטנת מלבנים */
+.form-group label {
+    display: block;
+    margin-bottom: 4px; /* הקטנת המרווח בין הלייבל לשדה */
+    font-weight: 600;
+}
+.cb-input-sm,
+.cb-select.cb-input-sm {
+    height: 48px; /* הגדלנו מעט את הגובה לאלגנטיות */
+    padding: 10px 14px;
+    border-radius: 12px; /* עיגול קטן יותר לאלמנטים קטנים */
+    border: 1px solid rgba(0,0,0,0.1);
+    width: 100%;
+    /* יישור טקסט לשמאל בתוך התיבה למספרים/אנגלית כמו ת"ז */
+    text-align: right;
+}
+input[type="text"][placeholder*="Digits"], input[type="text"][pattern] {
+    direction: ltr; /* ת"ז וכדומה - כיווניות משמאל לימין בתוך התיבה */
+    text-align: left;
+}
+.cb-textarea{
+    min-height: 120px; /* הקטנת התיאור קצת */
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+/* Buttons */
+.cb-btn-primary {
+    background-color: #007bff; /* כחול ראשי */
+    border-color: #007bff;
+    color: white;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 12px;
+    transition: background-color 0.2s;
+}
+.cb-btn-primary:hover { background-color: #0056b3; }
+
+
+/* Draft view */
+.cb-draft-box {
+    text-align: right;
+    max-height: 50vh; /* הגדלת גובה הטיוטה */
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Chat area */
+.cb-chat-box {
+    /* הופך גובה קבוע לגובה מינימלי עם גלילה */
+    min-height: 200px;
+    max-height: 40vh;
+    padding: 16px;
+}
+
+/* Chat bubbles */
+.cb-chat-bubble {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: right;
+}
+.cb-chat-bubble.user {
+    margin-right: auto; /* משתמש בצד ימין */
+    margin-left: 0;
+    background: #e6f0ff; /* רקע בהיר לכחול */
+}
+.cb-chat-bubble.bot {
+    margin-left: auto; /* בוט בצד שמאל */
+    margin-right: 0;
+    background: #f1f1f1;
+}
+
+/* Chat input - התאמה ל-RTL */
+.cb-chat-inputbar {
+    direction: rtl;
+}
+.cb-chat-textarea {
+    text-align: right;
+    padding: 14px 16px;
+    min-height: 50px;
+}
+.cb-chat-send {
+    height: 50px;
+    min-width: 90px;
+    padding: 0 18px;
+}
+
+/* Docs sidebar - היסטוריה עברה לצד שמאל (מבחינה ויזואלית) */
+.cb-docs-card {
+    position: sticky;
+    top: 20px; /* מרחק קטן יותר מהחלק העליון */
+    align-self: start; /* נשאר דבוק למעלה */
+}
+.cb-docs-list {
+    max-height: 85vh; /* גובה מקסימלי גבוה יותר */
+    padding-left: 6px; /* גלילה בצד שמאל */
+    padding-right: 0;
+}
+.cb-doc-item {
+    text-align: right; /* יישור לימין */
+    transition: all 0.2s;
+}
+.cb-doc-item .cb-muted.small {
+    /* הצגת התאריך והפרטים הקטנים מעל הכותרת */
+    order: 1;
+    margin-bottom: 2px;
+}
+.cb-doc-title { font-weight: 700; }
+
+
+/* CLAIMBOT.CSS - שינויים בתיבות קלט */
+
+/* ... (כללי RTL, גופנים ו-Layout נשארים זהים) ... */
+
+/* Form Layouts: הגדלת הרווחים בין שדות באותה שורה */
+.cb-grid-3 { grid-template-columns: 1fr 1fr 1fr; gap: 20px; } /* הוגדל מ-16px ל-20px */
+.cb-grid-2{ grid-template-columns: 1fr 1fr; gap: 20px; } /* הוגדל מ-16px ל-20px */
+.cb-grid-1 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+
+
+/* Inputs & Dropdowns: הגדלה של המלבנים הקטנים */
+.form-group label {
+    display: block;
+    margin-bottom: 6px; /* מרווח קטן יותר בין הלייבל לשדה (היה 4px) */
+    font-weight: 600;
+}
+.cb-input-sm,
+.cb-select.cb-input-sm {
+    height: 52px; /* **שינוי מרכזי: הגדלת הגובה לנוחות** (היה 48px) */
+    padding: 12px 16px; /* הגדלת הפדג הפנימי */
+    border-radius: 14px; /* עיגול קטן יותר לאלגנטיות */
+    border: 1px solid rgba(0,0,0,0.1);
+    width: 100%;
+    /* יישור טקסט לשמאל בתוך התיבה למספרים/אנגלית כמו ת"ז */
+    text-align: right;
+}
+input[type="text"][placeholder*="9 ספרות"] {
+    direction: ltr; /* ת"ז וכדומה - כיווניות משמאל לימין בתוך התיבה */
+    text-align: left;
+}
+.cb-textarea{
+    min-height: 140px; /* הגדלה קלה לתיבת התיאור (היה 120px) */
+    border-radius: 14px;
+    padding: 14px 16px;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+/* Buttons */
+.cb-btn-primary {
+    /* נשאר זהה */
+    padding: 12px 24px; /* הגדלת הכפתור הראשי */
+    border-radius: 14px;
+}
+
+/* Chat input - התאמה ל-RTL */
+.cb-chat-textarea {
+    text-align: right;
+    padding: 14px 16px;
+    min-height: 52px; /* התאמה לגובה הקלט הכללי */
+}
+.cb-chat-send {
+    height: 52px; /* התאמה לגובה הקלט הכללי */
+    min-width: 90px;
+    padding: 0 18px;
+}
+
+
+
+/* ===== FIX: הקטנת רוחב המלבנים + פחות גובה ===== */
+
+/* מגביל את רוחב הטופס בתוך הכרטיס (המלבנים לא ימתחו על כל העמוד) */
+.cb-card form {
+  max-width: 820px;      /* אפשר 720 / 780 / 900 לפי מה שנוח לך */
+  margin-right: 0;       /* RTL: נשאר צמוד לימין */
+  margin-left: auto;     /* משאיר רווח בצד שמאל */
+}
+
+/* אופציונלי: אם את רוצה שהכרטיס עצמו לא יתפוס מלא */
+.cb-card {
+  max-width: 980px;      /* אפשר להקטין/להגדיל */
+}
+
+/* מקטין את השדות עצמם (גובה ופדינג) */
+.cb-input-sm,
+.cb-select.cb-input-sm {
+  height: 40px !important;
+  padding: 6px 10px !important;
+  border-radius: 12px !important;
+}
+
+/* textarea קטנה יותר */
+.cb-textarea {
+  min-height: 110px !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+}
+
+/* רווחים בין שדות – קצת פחות כדי “לנצל מקום” */
+.cb-grid-3,
+.cb-grid-2,
+.cb-grid-1 {
+  gap: 12px !important;
+}
+
+/* כפתור קצת פחות ענק */
+.cb-btn-primary {
+  padding: 10px 18px !important;
+  border-radius: 12px !important;
+}

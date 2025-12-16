@@ -1,0 +1,160 @@
+{% extends "base_layout.html" %}
+{% load static %}
+{% block title %}ClaimBot - Chat{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+{% block content %}
+  <div class="cb-hero mb-4">
+    <h3 class="cb-heading mb-2">Chat with ClaimBot</h3>
+    <p class="cb-muted mb-0">
+      Discuss case details, ask for clauses, and generate ready-to-use pleadings.
+    </p>
+  </div>
+
+  <div class="cb-card cb-chat-shell">
+    <div>
+      <div class="cb-chat-box" id="chatBox">
+        {% for chat in chats %}
+        <div class="cb-chat-bubble user">
+          {{ chat.message }}
+        </div>
+        <div class="cb-chat-bubble bot" id="chat-{{ forloop.counter }}">
+          {{ chat.response }}
+        </div>
+        {% endfor %}
+      </div>
+
+      <form
+        id="chatForm"
+        method="POST"
+        enctype="multipart/form-data"
+        class="cb-form-inline mt-3"
+      >
+        {% csrf_token %}
+        <input
+          type="text"
+          name="message"
+          id="chatInput"
+          class="cb-input"
+          placeholder="Type a message..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn cb-btn-primary">Send</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="cb-heading mb-2">Chat history</div>
+      <div class="cb-chat-box" id="chatHistorySidebar" style="height: 60vh;"></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const chatBox = document.getElementById("chatBox");
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      document
+        .getElementById("chatForm")
+        .addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          const inputField = document.getElementById("chatInput");
+          const message = inputField.value.trim();
+
+          if (message) {
+            const userMessageDiv = document.createElement("div");
+            userMessageDiv.className = "cb-chat-bubble user";
+            userMessageDiv.textContent = message;
+            chatBox.appendChild(userMessageDiv);
+
+            inputField.value = "";
+
+            const formData = new FormData();
+            formData.append("message", message);
+
+            fetch('{% url "chatPage" %}', {
+              method: "POST",
+              headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+              },
+              body: formData,
+            })
+              .then((response) => response.json())
+              .then((data) => {
+                const apiMessageDiv = document.createElement("div");
+                apiMessageDiv.className = "cb-chat-bubble bot";
+                chatBox.appendChild(apiMessageDiv);
+
+                typeText(apiMessageDiv, data.response);
+                fetchChatHistory();
+              });
+          }
+        });
+
+      function typeText(element, text) {
+        let index = 0;
+        const tempText = document.createElement("span");
+
+        function type() {
+          if (index < text.length) {
+            tempText.textContent += text.charAt(index);
+            index++;
+            setTimeout(type, 15);
+          } else {
+            element.innerHTML = marked.parse(text);
+            chatBox.scrollTop = chatBox.scrollHeight;
+          }
+        }
+
+        element.appendChild(tempText);
+        type();
+      }
+
+      function fetchChatHistory() {
+        fetch("{% url 'chat_history' %}")
+          .then((response) => response.json())
+          .then((data) => {
+            const groupedChats = data.grouped_chats;
+            const chatHistorySidebar =
+              document.getElementById("chatHistorySidebar");
+            chatHistorySidebar.innerHTML = "";
+
+            groupedChats.forEach(([date, chats]) => {
+              const dateSection = document.createElement("div");
+              const dateHeader = document.createElement("div");
+              dateHeader.className = "cb-muted";
+              dateHeader.textContent = date;
+              dateSection.appendChild(dateHeader);
+
+              chats.forEach((item) => {
+                const container = document.createElement("div");
+                container.className = "mb-2";
+
+                const userMessageDiv = document.createElement("div");
+                userMessageDiv.className = "cb-chat-bubble user";
+                userMessageDiv.textContent = item.message;
+
+                const apiMessageDiv = document.createElement("div");
+                apiMessageDiv.className = "cb-chat-bubble bot";
+                apiMessageDiv.textContent = item.response;
+
+                container.appendChild(userMessageDiv);
+                container.appendChild(apiMessageDiv);
+                dateSection.appendChild(container);
+              });
+
+              chatHistorySidebar.prepend(dateSection);
+            });
+          })
+          .catch((error) =>
+            console.error("Error fetching chat history:", error)
+          );
+      }
+
+      setInterval(fetchChatHistory, 10000);
+      fetchChatHistory();
+    });
+  </script>
+{% endblock %}

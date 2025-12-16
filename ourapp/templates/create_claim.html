@@ -1,0 +1,88 @@
+{% extends "base_layout.html" %}
+{% block title %}ClaimBot - New Claim{% endblock %}
+{% block content %}
+  <div class="cb-hero mb-4">
+    <h3 class="cb-heading mb-2">Create a new pleading</h3>
+    <p class="cb-muted mb-0">
+      Choose court and claim type, then fill the required parameters. ClaimBot will draft it for you.
+    </p>
+  </div>
+
+  <div class="cb-card">
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="cb-grid">
+        <div class="form-group">
+          <label for="court">Court</label>
+          <select class="cb-select" id="court" name="court" onchange="this.form.submit()">
+            <option value="">Select court...</option>
+            {% for court in courts %}
+            <option value="{{ court.id }}" {% if selected_court and court.id == selected_court.id %}selected{% endif %}>
+              {{ court.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="claim_type">Claim type</label>
+          <select class="cb-select" id="claim_type" name="claim_type" onchange="this.form.submit()">
+            <option value="">Select claim type...</option>
+            {% for ct in claim_types %}
+            <option value="{{ ct.id }}" {% if selected_claim_type and ct.id == selected_claim_type.id %}selected{% endif %}>
+              {{ ct.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="title">Document title</label>
+          <input
+            type="text"
+            class="cb-input"
+            id="title"
+            name="title"
+            placeholder="e.g. Claim vs. Insurance Company X"
+          />
+        </div>
+      </div>
+
+      {% if parameters %}
+      <hr />
+      <h5 class="cb-heading mb-3">Parameters</h5>
+      {% for param in parameters %}
+      <div class="form-group">
+        <label for="param_{{ param.id }}">
+          {{ param.label }}
+          {% if param.required %}
+          <span class="text-danger">*</span>
+          {% endif %}
+        </label>
+        <textarea
+          class="cb-textarea"
+          id="param_{{ param.id }}"
+          name="param_{{ param.id }}"
+          rows="3"
+          placeholder="{{ param.help_text }}"
+        ></textarea>
+      </div>
+      {% endfor %}
+
+      <button type="submit" class="btn cb-btn-primary mt-3">
+        Draft with ClaimBot
+      </button>
+      {% else %}
+      <p class="cb-muted mt-3">
+        Select a court and claim type to view the required parameters.
+      </p>
+      {% endif %}
+    </form>
+  </div>
+{% endblock %}
+
+

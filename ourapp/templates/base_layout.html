@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}ClaimBot{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/claimbot.css' %}" />
+    {% block extra_head %}{% endblock %}
+  </head>
+
+  <body class="cb-bg">
+    <div class="cb-gradient"></div>
+
+    <nav class="navbar navbar-expand-lg cb-nav">
+      <a class="navbar-brand cb-logo" href="{% url 'dashboard' %}">ClaimBot</a>
+
+      <div class="ml-auto d-flex align-items-center">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'logout' %}" class="d-inline" id="logoutForm">
+            {% csrf_token %}
+            <button type="submit" class="btn cb-btn-ghost">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn cb-btn-outline mr-2">Login</a>
+          <a href="{% url 'signup' %}" class="btn cb-btn-primary">Sign up</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <script>
+      document.addEventListener("submit", function (e) {
+        if (e.target && e.target.id === "logoutForm") {
+          if (!confirm("Are you sure you want to log out?")) {
+            e.preventDefault();
+          }
+        }
+      }, true);
+    </script>
+
+    <main class="cb-container">
+      {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

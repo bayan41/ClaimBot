@@ -1,0 +1,38 @@
+{% extends "base_layout.html" %}
+{% block title %}היסטוריית צ׳אט{% endblock %}
+{% block content %}
+
+<div style="max-width:900px;margin:0 auto;padding:16px;" dir="rtl">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div>
+      <h3 style="margin:0;">היסטוריה: {{ claim.title }}</h3>
+      <div style="opacity:.75;margin-top:6px;">
+        {{ claim.court.name }} · {{ claim.claim_type.name }} · {{ claim.created_at|date:"d/m/Y H:i" }}
+      </div>
+    </div>
+
+    <a href="{% url 'dashboard' %}?claim={{ claim.id }}" style="text-decoration:none;">
+      ⬅ חזרה לדשבורד
+    </a>
+  </div>
+
+  <hr style="margin:16px 0;"/>
+
+  {% for c in chats %}
+    <div style="margin-bottom:14px;">
+      <div style="background:#e6f0ff;padding:12px;border-radius:14px;">
+        {{ c.message }}
+      </div>
+      <div style="background:#f1f1f1;padding:12px;border-radius:14px;margin-top:8px;">
+        {{ c.response }}
+      </div>
+      <div style="opacity:.6;font-size:12px;margin-top:6px;">
+        {{ c.created_at|date:"d/m/Y H:i" }}
+      </div>
+    </div>
+  {% empty %}
+    <p>אין עדיין הודעות למסמך הזה.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

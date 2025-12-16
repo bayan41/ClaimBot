@@ -1,0 +1,519 @@
+{% extends "base_layout.html" %}
+{% block title %}ClaimBot - יצירת כתב טענות{% endblock %}
+
+{% block content %}
+
+<style>
+  .cb-page{ max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .cb-hero-sm { padding: 16px 18px !important; border-radius: 18px; }
+
+  .cb-dashboard-grid{
+    display: grid;
+    grid-template-columns: minmax(520px, 720px) minmax(280px, 360px);
+    gap: 18px;
+    align-items: start;
+    justify-content: center;
+  }
+  @media (max-width: 992px){ .cb-dashboard-grid{ grid-template-columns: 1fr; } }
+
+  .cb-card{
+    padding: 18px !important;
+    border-radius: 18px !important;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+  }
+  .cb-card-title{ font-weight: 800; margin-bottom: 14px; }
+
+  .cb-grid-1{ display:grid; grid-template-columns: 1fr; gap: 12px; }
+  .cb-grid-2{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 992px){ .cb-grid-2{ grid-template-columns: 1fr; } }
+
+  .cb-field{ max-width: 360px; width: 100%; }
+  @media (max-width: 992px){ .cb-field{ max-width: 100%; } }
+
+  .form-group label{ display:block; margin-bottom: 6px; font-weight: 600; }
+  .cb-input-sm, .cb-select.cb-input-sm{
+    height: 44px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(0,0,0,0.12);
+    width: 100%;
+    text-align: right;
+  }
+  #plaintiff_id, #defendant_id{ direction:ltr; text-align:left; }
+
+  .cb-textarea{
+    width: 100%;
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1px solid rgba(0,0,0,0.12);
+    min-height: 120px;
+  }
+
+  .cb-btn-primary{
+    border-radius: 14px;
+    font-weight: 800;
+    padding: 10px 18px;
+  }
+  .cb-btn-compact{
+    width: auto !important;
+    min-width: 220px;
+    display: inline-flex;
+    justify-content: center;
+  }
+
+  .cb-draft-box{
+    white-space: pre-wrap;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.75);
+    max-height: 45vh;
+    overflow: auto;
+    direction: rtl;
+    text-align: right;
+  }
+
+  .cb-chat-box{
+    min-height: 220px;
+    max-height: 40vh;
+    overflow-y: auto;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 18px;
+    padding: 14px;
+    background: rgba(255,255,255,0.75);
+  }
+  .cb-chat-bubble{
+    padding: 10px 12px;
+    border-radius: 16px;
+    margin-bottom: 10px;
+    max-width: 86%;
+    line-height: 1.45;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .cb-chat-bubble.user{ margin-right: auto; background: rgba(230,240,255,0.9); }
+  .cb-chat-bubble.bot{ margin-left: auto; background: rgba(245,245,245,0.9); }
+
+  .cb-chat-inputbar{ display:flex; gap:10px; align-items:flex-end; margin-top: 12px; }
+  .cb-chat-textarea{
+    width: 100%;
+    flex: 1;
+    min-height: 44px;
+    max-height: 160px;
+    resize: none;
+    padding: 12px 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(0,0,0,0.12);
+    background: rgba(255,255,255,0.95);
+    outline: none;
+    text-align: right;
+  }
+  .cb-chat-send{ height: 44px; border-radius: 18px; padding: 0 16px; }
+
+  /* ===== Right Sidebar (ChatGPT-like) ===== */
+  .cb-docs-card{ position: sticky; top: 14px; }
+  .cb-docs-top{ display:flex; align-items:center; justify-content: space-between; gap:10px; margin-bottom: 10px; }
+  .cb-docs-search{
+    width: 100%;
+    height: 40px;
+    border-radius: 14px;
+    border: 1px solid rgba(0,0,0,0.10);
+    padding: 8px 12px;
+    outline: none;
+    background: rgba(255,255,255,0.95);
+  }
+  .cb-docs-list{ max-height: 75vh; overflow: auto; padding-right: 6px; margin-top: 10px; }
+  .cb-doc-item{
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    padding: 12px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(0,0,0,0.06);
+    margin-bottom: 10px;
+    background: rgba(255,255,255,0.65);
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .cb-doc-item:hover{ background: rgba(255,255,255,0.95); transform: translateY(-1px); }
+  .cb-doc-title{ font-weight: 800; margin-top: 4px; }
+  .cb-doc-meta{ font-size: 12px; opacity: 0.75; }
+</style>
+
+<div class="cb-page">
+
+  <div class="cb-hero cb-hero-sm mb-4" dir="rtl">
+    <h3 class="cb-heading mb-1">ClaimBot – יצירת כתב טענות</h3>
+    <p class="cb-muted mb-0">
+      בוחרים בית משפט + סוג כתב → כותבים תיאור → AI יוצר טיוטה → צ׳אט לתיקונים
+    </p>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-danger" dir="rtl">{{ error }}</div>
+  {% endif %}
+
+  <div class="cb-dashboard-grid" dir="rtl">
+
+    <!-- LEFT -->
+    <div>
+
+      <div class="cb-card mb-4">
+        <div class="cb-card-title">✍️ יצירת מסמך חדש</div>
+
+        <!-- GET (only court to reload claim types) -->
+        <form method="get" id="selectorForm" class="cb-grid-1">
+          <div class="form-group cb-field">
+            <label for="courtSelect">בית משפט</label>
+            <select class="cb-select cb-input-sm" id="courtSelect" name="court">
+              <option value="">בחר...</option>
+              {% for court in courts %}
+                <option value="{{ court.id }}" {% if selected_court and selected_court.id == court.id %}selected{% endif %}>
+                  {{ court.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        </form>
+
+        <hr class="mt-4 mb-4" />
+
+        <!-- POST generate -->
+        <form method="post" id="generateForm" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="generate" />
+          <input type="hidden" name="court" id="postCourt" value="" />
+
+          <div class="cb-grid-2 mb-3">
+            <div class="form-group cb-field">
+              <label for="title">כותרת</label>
+              <input
+                type="text"
+                class="cb-input cb-input-sm"
+                id="title"
+                name="title"
+                value="{{ form_data.title|default:'' }}"
+                placeholder="כותרת המסמך"
+                required
+              />
+            </div>
+
+            <div class="form-group cb-field">
+              <label for="claimTypeSelect">סוג כתב טענות</label>
+              <select
+                class="cb-select cb-input-sm"
+                id="claimTypeSelect"
+                name="claim_type"
+                {% if not selected_court %}disabled{% endif %}
+                required
+              >
+                <option value="">בחר...</option>
+                {% for ct in claim_types %}
+                  <option value="{{ ct.id }}" {% if form_data.claim_type and form_data.claim_type|stringformat:"s" == ct.id|stringformat:"s" %}selected{% endif %}>
+                    {{ ct.name }}
+                  </option>
+                {% endfor %}
+                <option value="other" {% if form_data.claim_type == "other" %}selected{% endif %}>אחר...</option>
+              </select>
+
+              <input
+                type="text"
+                class="cb-input cb-input-sm mt-2"
+                id="claimTypeOther"
+                name="claim_type_other"
+                value="{{ form_data.claim_type_other|default:'' }}"
+                placeholder="הקלד/י סוג כתב טענות (אחר)"
+                style="display:none;"
+              />
+            </div>
+          </div>
+
+          <div class="cb-grid-2 mb-3">
+            <div class="form-group cb-field">
+              <label for="plaintiff_name">שם התובע</label>
+              <input
+                type="text"
+                class="cb-input cb-input-sm"
+                id="plaintiff_name"
+                name="plaintiff_name"
+                value="{{ form_data.plaintiff_name|default:'' }}"
+                placeholder="שם התובע המלא"
+                required
+              />
+            </div>
+
+            <div class="form-group cb-field">
+              <label for="plaintiff_id">ת״ז תובע</label>
+              <input
+                type="text"
+                class="cb-input cb-input-sm"
+                id="plaintiff_id"
+                name="plaintiff_id"
+                value="{{ form_data.plaintiff_id|default:'' }}"
+                placeholder="9 ספרות"
+                inputmode="numeric"
+                pattern="\d{9}"
+                maxlength="9"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="cb-grid-2 mb-4">
+            <div class="form-group cb-field">
+              <label for="defendant_name">שם הנתבע</label>
+              <input
+                type="text"
+                class="cb-input cb-input-sm"
+                id="defendant_name"
+                name="defendant_name"
+                value="{{ form_data.defendant_name|default:'' }}"
+                placeholder="שם הנתבע המלא"
+                required
+              />
+            </div>
+
+            <div class="form-group cb-field">
+              <label for="defendant_id">ת״ז נתבע</label>
+              <input
+                type="text"
+                class="cb-input cb-input-sm"
+                id="defendant_id"
+                name="defendant_id"
+                value="{{ form_data.defendant_id|default:'' }}"
+                placeholder="9 ספרות"
+                inputmode="numeric"
+                pattern="\d{9}"
+                maxlength="9"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group mb-4">
+            <label for="description">תיאור המקרה (פירוט האירועים והדרישות)</label>
+            <textarea
+              class="cb-textarea"
+              id="description"
+              name="description"
+              rows="4"
+              placeholder="כתבו כאן בפירוט את תיאור המקרה, עובדות, סכום תביעה, ותאריכים רלוונטיים..."
+              required
+            >{{ form_data.description|default:'' }}</textarea>
+          </div>
+
+          <div class="form-group mb-4">
+            <label class="cb-muted small">🖼️ קובץ מצורף (אופציונלי)</label>
+            <input type="file" class="form-control" name="source_file" />
+          </div>
+
+          <button type="submit" class="btn cb-btn-primary cb-btn-compact">✨ יצירת טיוטה (AI)</button>
+        </form>
+      </div>
+
+      <div class="cb-card mb-4">
+        <div class="cb-card-title">📝 טיוטה נוכחית</div>
+
+        {% if active_claim %}
+          <div class="cb-muted small mb-2">
+            <strong>{{ active_claim.title }}</strong> · {{ active_claim.court.name }} · {{ active_claim.claim_type.name }}
+          </div>
+          <pre id="draftBox" class="cb-draft-box">{{ active_claim.content }}</pre>
+        {% else %}
+          <p class="cb-muted mb-0">אין טיוטה פעילה. צרו אחת בטופס למעלה.</p>
+        {% endif %}
+      </div>
+
+      <div class="cb-card">
+        <div class="cb-card-title">💬 צ׳אט לתיקונים ועריכה</div>
+
+        <div class="cb-chat-box" id="chatBox" data-has-claim="{% if active_claim %}1{% else %}0{% endif %}">
+          {% for chat in chats %}
+            <div class="cb-chat-bubble user">{{ chat.message }}</div>
+            <div class="cb-chat-bubble bot">{{ chat.response }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- ✅ no file attachment here -->
+        <form id="chatForm" class="cb-chat-inputbar" method="post">
+          {% csrf_token %}
+          <input type="hidden" id="claimId" value="{% if active_claim %}{{ active_claim.id }}{% endif %}">
+
+          <textarea
+            id="chatInput"
+            class="cb-chat-textarea"
+            rows="1"
+            placeholder="כתבו שינוי לדוגמה: 'תקן את סעיף 2', 'הוסף רקע עובדתי'..."
+          ></textarea>
+
+          <button type="submit" class="btn cb-btn-primary cb-chat-send">שלח/י</button>
+        </form>
+
+        {% if not active_claim %}
+          <p class="cb-muted mt-2" id="chatDisabledMsg">צרו טיוטה כדי להפעיל צ׳אט.</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- RIGHT (ChatGPT-like history) -->
+    <div class="cb-card cb-docs-card">
+      <div class="cb-docs-top">
+        <div class="cb-card-title" style="margin:0;">🗂️ שיחות</div>
+      </div>
+
+      <input id="docsSearch" class="cb-docs-search" type="text" placeholder="חיפוש לפי כותרת / בית משפט..." />
+
+      <div class="cb-docs-list" id="docsList">
+        {% if documents %}
+          {% for doc in documents %}
+            <!-- ✅ IMPORTANT: now links to a separate history page -->
+            <a class="cb-doc-item"
+               data-title="{{ doc.title|default:'' }}"
+               data-meta="{{ doc.court.name }} {{ doc.claim_type.name }}"
+               href="{% url 'dashboard' %}?claim={{ doc.id }}">
+              <div class="cb-doc-meta">
+                {{ doc.created_at|date:"d/m/Y H:i" }} · {{ doc.court.name }} · {{ doc.claim_type.name }}
+              </div>
+              <div class="cb-doc-title">{{ doc.title }}</div>
+            </a>
+          {% endfor %}
+        {% else %}
+          <p class="cb-muted mb-0">אין מסמכים עדיין.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ===== Selector (GET) =====
+  const selectorForm = document.getElementById("selectorForm");
+  const courtSelect = document.getElementById("courtSelect");
+  if (courtSelect && selectorForm) {
+    courtSelect.addEventListener("change", () => selectorForm.submit());
+  }
+
+  // ===== Generate (POST): push court into hidden (so POST knows selected court) =====
+  const generateForm = document.getElementById("generateForm");
+  const postCourt = document.getElementById("postCourt");
+  if (generateForm) {
+    generateForm.addEventListener("submit", () => {
+      if (postCourt && courtSelect) postCourt.value = courtSelect.value || "";
+    });
+  }
+
+  // claim_type other toggle
+  const claimTypeSelect = document.getElementById("claimTypeSelect");
+  const claimTypeOther = document.getElementById("claimTypeOther");
+  function toggleOther() {
+    if (!claimTypeOther || !claimTypeSelect) return;
+    const isOther = claimTypeSelect.value === "other";
+    claimTypeOther.style.display = isOther ? "block" : "none";
+    if (!isOther) claimTypeOther.value = "";
+  }
+  if (claimTypeSelect) {
+    claimTypeSelect.addEventListener("change", toggleOther);
+    toggleOther();
+  }
+
+  // digits only for IDs
+  function digitsOnly(el) {
+    if (!el) return;
+    el.addEventListener("input", () => {
+      el.value = el.value.replace(/\D/g, "").slice(0, 9);
+    });
+  }
+  digitsOnly(document.getElementById("plaintiff_id"));
+  digitsOnly(document.getElementById("defendant_id"));
+
+  // ===== CSRF helper =====
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+      const cookies = document.cookie.split(";");
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + "=")) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+  const csrftoken = getCookie("csrftoken");
+
+  // ===== Chat logic (updates draft) =====
+  document.addEventListener("DOMContentLoaded", function () {
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const claimIdEl = document.getElementById("claimId");
+    const draftBox = document.getElementById("draftBox");
+
+    if (!chatBox || !chatForm || !chatInput || !claimIdEl) return;
+
+    const claimId = claimIdEl.value;
+    const hasClaim = chatBox.getAttribute("data-has-claim") === "1";
+
+    if (!hasClaim) {
+      chatInput.disabled = true;
+      chatForm.querySelector("button[type='submit']").disabled = true;
+      return;
+    } else {
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message) return;
+
+      const userBubble = document.createElement("div");
+      userBubble.className = "cb-chat-bubble user";
+      userBubble.textContent = message;
+      chatBox.appendChild(userBubble);
+
+      chatInput.value = "";
+
+      const formData = new FormData();
+      formData.append("message", message);
+      formData.append("claim_id", claimId);
+
+      fetch("{% url 'chatPage' %}", {
+        method: "POST",
+        headers: { "X-CSRFToken": csrftoken },
+        body: formData,
+      })
+      .then((r) => r.json())
+      .then((data) => {
+        const botBubble = document.createElement("div");
+        botBubble.className = "cb-chat-bubble bot";
+        botBubble.textContent = data.response || "";
+        chatBox.appendChild(botBubble);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+        if (data.updated_draft && draftBox) draftBox.textContent = data.updated_draft;
+      })
+      .catch((err) => console.error("Chat error:", err));
+    });
+
+    // Right list search
+    const docsSearch = document.getElementById("docsSearch");
+    const docsList = document.getElementById("docsList");
+    if (docsSearch && docsList) {
+      docsSearch.addEventListener("input", () => {
+        const q = docsSearch.value.trim().toLowerCase();
+        docsList.querySelectorAll(".cb-doc-item").forEach((a) => {
+          const t = (a.getAttribute("data-title") || "").toLowerCase();
+          const m = (a.getAttribute("data-meta") || "").toLowerCase();
+          a.style.display = (!q || t.includes(q) || m.includes(q)) ? "block" : "none";
+        });
+      });
+    }
+  });
+</script>
+
+{% endblock %}

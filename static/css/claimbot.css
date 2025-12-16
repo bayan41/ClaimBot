@@ -1,0 +1,201 @@
+/* ClaimBot unified theme */
+:root {
+  --cb-primary: #4b6bfb;
+  --cb-secondary: #22d3ee;
+  --cb-dark: #0f172a;
+  --cb-card: rgba(255, 255, 255, 0.92);
+  --cb-border: rgba(255, 255, 255, 0.25);
+  --cb-text: #0b1021;
+  --cb-muted: #4b5563;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body.cb-bg {
+  min-height: 100vh;
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--cb-text);
+  background: #eef2ff;
+  position: relative;
+}
+
+.cb-gradient {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 20% 20%, rgba(75, 107, 251, 0.3), transparent 30%),
+    radial-gradient(circle at 80% 10%, rgba(34, 211, 238, 0.35), transparent 35%),
+    radial-gradient(circle at 50% 80%, rgba(75, 107, 251, 0.25), transparent 40%);
+  z-index: 0;
+  filter: blur(30px);
+}
+
+.cb-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--cb-border);
+  padding: 12px 28px;
+}
+
+.cb-logo {
+  font-weight: 700;
+  color: var(--cb-dark);
+  letter-spacing: 0.02em;
+}
+
+.cb-container {
+  position: relative;
+  z-index: 1;
+  padding: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.cb-card {
+  background: var(--cb-card);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  border: 1px solid var(--cb-border);
+  padding: 24px;
+  backdrop-filter: blur(8px);
+}
+
+.cb-btn-primary {
+  background: linear-gradient(135deg, var(--cb-primary), var(--cb-secondary));
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(75, 107, 251, 0.35);
+}
+
+.cb-btn-primary:hover {
+  color: #fff;
+  box-shadow: 0 12px 36px rgba(75, 107, 251, 0.45);
+}
+
+.cb-btn-outline {
+  border: 1px solid var(--cb-primary);
+  color: var(--cb-primary);
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-weight: 600;
+  background: #fff;
+}
+
+.cb-btn-ghost {
+  border: 1px solid var(--cb-border);
+  color: var(--cb-muted);
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-weight: 600;
+  background: #fff;
+}
+
+.cb-heading {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--cb-dark);
+}
+
+.cb-muted {
+  color: var(--cb-muted);
+}
+
+.cb-input,
+.cb-textarea,
+.cb-select {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 12px 14px;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cb-input:focus,
+.cb-textarea:focus,
+.cb-select:focus {
+  outline: none;
+  border-color: var(--cb-primary);
+  box-shadow: 0 0 0 3px rgba(75, 107, 251, 0.15);
+}
+
+.cb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.cb-table thead {
+  background: rgba(75, 107, 251, 0.08);
+}
+
+.cb-badge {
+  background: rgba(34, 211, 238, 0.12);
+  color: #0e7490;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.cb-chat-shell {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+}
+
+.cb-chat-box {
+  height: 60vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  padding: 16px;
+}
+
+.cb-chat-bubble {
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  max-width: 85%;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.cb-chat-bubble.user {
+  margin-left: auto;
+  background: linear-gradient(135deg, var(--cb-primary), var(--cb-secondary));
+  color: #fff;
+}
+
+.cb-chat-bubble.bot {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  color: var(--cb-text);
+}
+
+.cb-form-inline {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.cb-form-inline input[type="text"] {
+  flex: 1;
+}
+
+.cb-hero {
+  background: linear-gradient(135deg, rgba(75, 107, 251, 0.15), rgba(34, 211, 238, 0.1));
+  border: 1px solid var(--cb-border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 15px 40px rgba(15, 23, 42, 0.08);
+}
+
