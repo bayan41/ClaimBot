@@ -1,0 +1,21 @@
+{% extends "base_layout.html" %}
+{% block title %}ClaimBot - דף הבית{% endblock %}
+{% block content %}
+<div class="cb-card" style="max-width: 600px; margin: 80px auto; text-align: center;" dir="rtl">
+  <h1 class="cb-heading mb-4" style="font-size: 2.5rem;">ברוכים הבאים ל-ClaimBot</h1>
+  <p class="cb-muted mb-5" style="font-size: 1.1rem;">
+    מערכת ליצירת כתבי טענות מבוססת צ'אטבוט<br/>
+    גישה לעורכי דין בלבד
+  </p>
+  
+  <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+    <a href="{% url 'login' %}" class="btn cb-btn-primary" style="padding: 15px 40px; font-size: 1.1rem; min-width: 150px;">
+      התחבר
+    </a>
+    <a href="{% url 'signup' %}" class="btn cb-btn-outline" style="padding: 15px 40px; font-size: 1.1rem; min-width: 150px;">
+      הרשמה
+    </a>
+  </div>
+</div>
+{% endblock %}
+

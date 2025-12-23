@@ -1,0 +1,285 @@
+{% extends "base_layout.html" %}
+{% block title %}ClaimBot - יצירת כתב טענות חדש{% endblock %}
+
+{% block content %}
+
+<style>
+  .cb-page{ max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .cb-hero-sm { padding: 16px 18px !important; border-radius: 18px; }
+
+  .cb-card{
+    padding: 18px !important;
+    border-radius: 18px !important;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+  }
+  .cb-card-title{ font-weight: 800; margin-bottom: 14px; }
+
+  .cb-grid-1{ display:grid; grid-template-columns: 1fr; gap: 12px; }
+  .cb-grid-2{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 992px){ .cb-grid-2{ grid-template-columns: 1fr; } }
+
+  .cb-field{ max-width: 360px; width: 100%; }
+  @media (max-width: 992px){ .cb-field{ max-width: 100%; } }
+
+  .form-group label{ display:block; margin-bottom: 6px; font-weight: 600; }
+  .cb-input-sm, .cb-select.cb-input-sm{
+    height: 44px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(0,0,0,0.12);
+    width: 100%;
+    text-align: right;
+  }
+  #plaintiff_id, #defendant_id{ direction:ltr; text-align:left; }
+
+  .cb-textarea{
+    width: 100%;
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1px solid rgba(0,0,0,0.12);
+    min-height: 120px;
+  }
+
+  .cb-btn-primary{
+    border-radius: 14px;
+    font-weight: 800;
+    padding: 10px 18px;
+  }
+  .cb-btn-compact{
+    width: auto !important;
+    min-width: 220px;
+    display: inline-flex;
+    justify-content: center;
+  }
+</style>
+
+<div class="cb-page" dir="rtl">
+
+  <div class="cb-hero cb-hero-sm mb-4">
+    <h3 class="cb-heading mb-1">יצירת כתב טענות חדש</h3>
+    <p class="cb-muted mb-0">
+      בוחרים בית משפט + סוג כתב → כותבים תיאור → AI יוצר טיוטה
+    </p>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-danger" dir="rtl">{{ error }}</div>
+  {% endif %}
+
+  <div class="cb-card">
+    <div class="cb-card-title">✍️ יצירת מסמך חדש</div>
+
+    <!-- GET (only court to reload claim types) -->
+    <form method="get" id="selectorForm" class="cb-grid-1">
+      <div class="form-group cb-field">
+        <label for="courtSelect">בית משפט</label>
+        <select class="cb-select cb-input-sm" id="courtSelect" name="court">
+          <option value="">בחר...</option>
+          {% for court in courts %}
+            <option value="{{ court.id }}">{{ court.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+
+    <hr class="mt-4 mb-4" />
+
+    <!-- POST generate -->
+    <form method="post" id="generateForm" enctype="multipart/form-data" action="{% url 'dashboard' %}" style="direction: rtl;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="generate" />
+      <input type="hidden" name="court" id="postCourt" value="" />
+
+      <div class="cb-grid-2 mb-3">
+        <div class="form-group cb-field">
+          <label for="title">כותרת</label>
+          <input
+            type="text"
+            class="cb-input cb-input-sm"
+            id="title"
+            name="title"
+            placeholder="כותרת המסמך"
+            required
+          />
+        </div>
+
+        <div class="form-group cb-field">
+          <label for="claimTypeSelect">סוג כתב טענות</label>
+          <select
+            class="cb-select cb-input-sm"
+            id="claimTypeSelect"
+            name="claim_type"
+            {% if not selected_court %}disabled{% endif %}
+            required
+          >
+            <option value="">{% if selected_court %}בחר...{% else %}בחר בית משפט תחילה...{% endif %}</option>
+            {% for ct in claim_types %}
+              <option value="{{ ct.id }}">{{ ct.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="cb-grid-2 mb-3">
+        <div class="form-group cb-field">
+          <label for="plaintiff_name">שם התובע</label>
+          <input
+            type="text"
+            class="cb-input cb-input-sm"
+            id="plaintiff_name"
+            name="plaintiff_name"
+            placeholder="שם התובע המלא"
+            required
+          />
+        </div>
+
+        <div class="form-group cb-field">
+          <label for="plaintiff_id">ת״ז תובע</label>
+          <input
+            type="text"
+            class="cb-input cb-input-sm"
+            id="plaintiff_id"
+            name="plaintiff_id"
+            placeholder="9 ספרות"
+            inputmode="numeric"
+            pattern="\d{9}"
+            maxlength="9"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="cb-grid-2 mb-4">
+        <div class="form-group cb-field">
+          <label for="defendant_name">שם הנתבע</label>
+          <input
+            type="text"
+            class="cb-input cb-input-sm"
+            id="defendant_name"
+            name="defendant_name"
+            placeholder="שם הנתבע המלא"
+            required
+          />
+        </div>
+
+        <div class="form-group cb-field">
+          <label for="defendant_id">ת״ז נתבע</label>
+          <input
+            type="text"
+            class="cb-input cb-input-sm"
+            id="defendant_id"
+            name="defendant_id"
+            placeholder="9 ספרות"
+            inputmode="numeric"
+            pattern="\d{9}"
+            maxlength="9"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group mb-4">
+        <label for="description">תיאור המקרה (פירוט האירועים והדרישות)</label>
+        <textarea
+          class="cb-textarea"
+          id="description"
+          name="description"
+          rows="4"
+          placeholder="כתבו כאן בפירוט את תיאור המקרה, עובדות, סכום תביעה, ותאריכים רלוונטיים..."
+          required
+        ></textarea>
+      </div>
+
+      <div class="form-group mb-4">
+        <label class="cb-muted small">🖼️ קובץ מצורף (אופציונלי)</label>
+        <input type="file" class="form-control" name="source_file" />
+      </div>
+
+      <button type="submit" class="btn cb-btn-primary cb-btn-compact">✨ יצירת טיוטה (AI)</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Load courts and claim types dynamically
+  const selectorForm = document.getElementById("selectorForm");
+  const courtSelect = document.getElementById("courtSelect");
+  const claimTypeSelect = document.getElementById("claimTypeSelect");
+  const postCourt = document.getElementById("postCourt");
+
+  // Load courts on page load
+  fetch("{% url 'dashboard' %}")
+    .then(r => r.text())
+    .then(html => {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const courts = doc.querySelectorAll('#courtSelect option');
+      courts.forEach(opt => {
+        if (opt.value && !courtSelect.querySelector(`option[value="${opt.value}"]`)) {
+          courtSelect.appendChild(opt.cloneNode(true));
+        }
+      });
+    });
+
+  // When court changes, load claim types
+  if (courtSelect && selectorForm) {
+    courtSelect.addEventListener("change", function() {
+      const courtId = this.value;
+      if (courtId) {
+        postCourt.value = courtId;
+        // Reload page with court selected
+        window.location.href = `{% url 'new_claim' %}?court=${courtId}`;
+      }
+    });
+  }
+
+  // Load claim types if court is in URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const courtId = urlParams.get('court');
+  if (courtId) {
+    postCourt.value = courtId;
+    courtSelect.value = courtId;
+    // Load claim types
+    fetch(`{% url 'dashboard' %}?court=${courtId}`)
+      .then(r => r.text())
+      .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const claimTypes = doc.querySelectorAll('#claimTypeSelect option');
+        claimTypeSelect.innerHTML = '<option value="">בחר...</option>';
+        claimTypes.forEach(opt => {
+          if (opt.value && opt.value !== 'other') {
+            claimTypeSelect.appendChild(opt.cloneNode(true));
+          }
+        });
+        if (claimTypes.length > 1) {
+          claimTypeSelect.disabled = false;
+        }
+      });
+  }
+
+  // Generate form submit
+  const generateForm = document.getElementById("generateForm");
+  if (generateForm) {
+    generateForm.addEventListener("submit", function(e) {
+      if (postCourt && courtSelect) {
+        postCourt.value = courtSelect.value || "";
+      }
+    });
+  }
+
+  // Digits only for IDs
+  function digitsOnly(el) {
+    if (!el) return;
+    el.addEventListener("input", () => {
+      el.value = el.value.replace(/\D/g, "").slice(0, 9);
+    });
+  }
+  digitsOnly(document.getElementById("plaintiff_id"));
+  digitsOnly(document.getElementById("defendant_id"));
+</script>
+
+{% endblock %}
+

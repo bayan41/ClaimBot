@@ -15,17 +15,17 @@
     <div class="cb-gradient"></div>
 
     <nav class="navbar navbar-expand-lg cb-nav">
-      <a class="navbar-brand cb-logo" href="{% url 'dashboard' %}">ClaimBot</a>
+      <a class="navbar-brand cb-logo" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'root' %}{% endif %}">ClaimBot</a>
 
-      <div class="ml-auto d-flex align-items-center">
+      <div class="mr-auto d-flex align-items-center">
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'logout' %}" class="d-inline" id="logoutForm">
             {% csrf_token %}
-            <button type="submit" class="btn cb-btn-ghost">Logout</button>
+            <button type="submit" class="btn cb-btn-ghost">התנתק</button>
           </form>
         {% else %}
-          <a href="{% url 'login' %}" class="btn cb-btn-outline mr-2">Login</a>
-          <a href="{% url 'signup' %}" class="btn cb-btn-primary">Sign up</a>
+          <a href="{% url 'login' %}" class="btn cb-btn-outline ml-2">התחבר</a>
+          <a href="{% url 'signup' %}" class="btn cb-btn-primary">הרשמה</a>
         {% endif %}
       </div>
     </nav>
@@ -33,7 +33,7 @@
     <script>
       document.addEventListener("submit", function (e) {
         if (e.target && e.target.id === "logoutForm") {
-          if (!confirm("Are you sure you want to log out?")) {
+          if (!confirm("האם אתה בטוח שברצונך להתנתק?")) {
             e.preventDefault();
           }
         }

@@ -18,8 +18,12 @@ urlpatterns = [
     path("chat_history", views.chat_history, name="chat_history"),
 
     # Optional
-    path("claims/new/", views.create_claim, name="create_claim"),
+    path("claims/new/", views.new_claim, name="new_claim"),
+    path("claims/create/", views.create_claim, name="create_claim"),
     path("claims/<int:pk>/", views.view_claim, name="view_claim"),
     path("claims/<int:claim_id>/history/", views.claim_history_page, name="claim_history_page"),
+    
+    # Download PDF
+    path("claims/<int:claim_id>/download-pdf/", views.download_claim_pdf, name="download_claim_pdf"),
 
 ]

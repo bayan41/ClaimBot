@@ -1,0 +1,27 @@
+# ClaimBot - Python Dependencies
+
+# Django Framework
+Django>=5.1.4
+
+# OpenAI API
+openai>=1.0.0
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# File Processing - PDF
+PyPDF2>=3.0.0
+# Alternative PDF library (optional, more powerful)
+# pdfplumber>=0.10.0
+
+# File Processing - Word Documents
+python-docx>=1.1.0
+
+# PDF Generation
+reportlab>=4.0.0
+xhtml2pdf>=0.2.11
+python-bidi>=0.4.2
+
+# Other utilities
+Pillow>=10.0.0  # For image processing if needed
+

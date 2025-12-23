@@ -85,11 +85,7 @@ class ClaimDocument(models.Model):
     content = models.TextField()
 
     def __str__(self) -> str:  # pragma: no cover
-return f/*************  ✨ Windsurf Command ⭐  *************/
-    """
-    Return a human-readable string representation of this ClaimDocument.
-    """
-/*******  68bd0135-81e1-4a96-b0c0-24f0e1de5b43  *******/"{self.title} ({self.claim_type})"
+        return f"{self.title} ({self.claim_type})"
 
 
 class ClaimParameterValue(models.Model):

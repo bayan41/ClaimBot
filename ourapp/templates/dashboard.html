@@ -91,9 +91,19 @@
     max-width: 86%;
     line-height: 1.45;
     border: 1px solid rgba(0,0,0,0.06);
+    color: #1a1a1a; /* טקסט כהה וקריא */
+    font-weight: 400;
   }
-  .cb-chat-bubble.user{ margin-right: auto; background: rgba(230,240,255,0.9); }
-  .cb-chat-bubble.bot{ margin-left: auto; background: rgba(245,245,245,0.9); }
+  .cb-chat-bubble.user{ 
+    margin-right: auto; 
+    background: rgba(230,240,255,0.9); 
+    color: #1a1a1a; /* טקסט כהה */
+  }
+  .cb-chat-bubble.bot{ 
+    margin-left: auto; 
+    background: rgba(245,245,245,0.9); 
+    color: #1a1a1a; /* טקסט כהה */
+  }
 
   .cb-chat-inputbar{ display:flex; gap:10px; align-items:flex-end; margin-top: 12px; }
   .cb-chat-textarea{
@@ -143,10 +153,18 @@
 <div class="cb-page">
 
   <div class="cb-hero cb-hero-sm mb-4" dir="rtl">
-    <h3 class="cb-heading mb-1">ClaimBot – יצירת כתב טענות</h3>
-    <p class="cb-muted mb-0">
-      בוחרים בית משפט + סוג כתב → כותבים תיאור → AI יוצר טיוטה → צ׳אט לתיקונים
-    </p>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h3 class="cb-heading mb-1">ClaimBot – יצירת כתב טענות</h3>
+        <p class="cb-muted mb-0">
+          בוחרים בית משפט + סוג כתב → כותבים תיאור → AI יוצר טיוטה → צ׳אט לתיקונים
+        </p>
+      </div>
+      <button type="button" id="newClaimBtn" class="btn cb-btn-primary" style="padding: 10px 20px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: none; cursor: pointer;">
+        <span style="font-size: 18px; font-weight: bold;">+</span>
+        <span>יצירת כתב טענות חדש</span>
+      </button>
+    </div>
   </div>
 
   {% if error %}
@@ -179,7 +197,17 @@
         <hr class="mt-4 mb-4" />
 
         <!-- POST generate -->
-        <form method="post" id="generateForm" enctype="multipart/form-data">
+        <form method="post" id="generateForm" enctype="multipart/form-data"
+              {% if active_claim %}
+              data-claim-title="{{ active_claim.title|escape }}"
+              data-claim-plaintiff-name="{{ active_claim.plaintiff_name|escape }}"
+              data-claim-plaintiff-id="{{ active_claim.plaintiff_id|escape }}"
+              data-claim-defendant-name="{{ active_claim.defendant_name|escape }}"
+              data-claim-defendant-id="{{ active_claim.defendant_id|escape }}"
+              data-claim-description="{{ active_claim.description|escape }}"
+              data-claim-court-id="{{ active_claim.court.id }}"
+              data-claim-claim-type-id="{{ active_claim.claim_type.id }}"
+              {% endif %}>
           {% csrf_token %}
           <input type="hidden" name="action" value="generate" />
           <input type="hidden" name="court" id="postCourt" value="" />
@@ -314,14 +342,24 @@
       <div class="cb-card mb-4">
         <div class="cb-card-title">📝 טיוטה נוכחית</div>
 
-        {% if active_claim %}
-          <div class="cb-muted small mb-2">
-            <strong>{{ active_claim.title }}</strong> · {{ active_claim.court.name }} · {{ active_claim.claim_type.name }}
-          </div>
-          <pre id="draftBox" class="cb-draft-box">{{ active_claim.content }}</pre>
-        {% else %}
-          <p class="cb-muted mb-0">אין טיוטה פעילה. צרו אחת בטופס למעלה.</p>
-        {% endif %}
+        <div id="draftContainer">
+          {% if active_claim %}
+            <div class="cb-muted small mb-2" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <strong>{{ active_claim.title }}</strong> · {{ active_claim.court.name }} · {{ active_claim.claim_type.name }}
+              </div>
+              <a href="{% url 'download_claim_pdf' active_claim.id %}" 
+                 class="btn cb-btn-primary" 
+                 style="padding: 6px 14px; font-size: 13px; text-decoration: none; display: inline-block;"
+                 download>
+                📥 הורד PDF
+              </a>
+            </div>
+            <pre id="draftBox" class="cb-draft-box">{{ active_claim.content }}</pre>
+          {% else %}
+            <p class="cb-muted mb-0" id="noDraftMsg">אין טיוטה פעילה. צרו אחת בטופס למעלה.</p>
+          {% endif %}
+        </div>
       </div>
 
       <div class="cb-card">
@@ -368,9 +406,10 @@
         {% if documents %}
           {% for doc in documents %}
             <!-- ✅ IMPORTANT: now links to a separate history page -->
-            <a class="cb-doc-item"
+            <a class="cb-doc-item claim-link"
                data-title="{{ doc.title|default:'' }}"
                data-meta="{{ doc.court.name }} {{ doc.claim_type.name }}"
+               data-doc-id="{{ doc.id }}"
                href="{% url 'dashboard' %}?claim={{ doc.id }}">
               <div class="cb-doc-meta">
                 {{ doc.created_at|date:"d/m/Y H:i" }} · {{ doc.court.name }} · {{ doc.claim_type.name }}
@@ -511,6 +550,132 @@
           const m = (a.getAttribute("data-meta") || "").toLowerCase();
           a.style.display = (!q || t.includes(q) || m.includes(q)) ? "block" : "none";
         });
+      });
+    }
+
+    // ===== Load claim data into form when claim is selected (on page load) =====
+    // Note: When a claim is selected from history, the server loads it via Django template
+    // The form fields are pre-filled via Django template (value="{{ form_data.title|default:'' }}")
+    // The draft and chat are also loaded via Django template ({% if active_claim %}...{% endif %})
+    // So we just need to ensure the UI is properly enabled
+    const generateForm = document.getElementById("generateForm");
+    if (generateForm) {
+      const claimTitle = generateForm.getAttribute("data-claim-title");
+      if (claimTitle) {
+        // There's an active claim - ensure form is properly set up
+        const courtSelect = document.getElementById("courtSelect");
+        const claimTypeSelect = document.getElementById("claimTypeSelect");
+        const courtId = generateForm.getAttribute("data-claim-court-id");
+        const claimTypeId = generateForm.getAttribute("data-claim-claim-type-id");
+        
+        if (courtSelect && courtId && claimTypeSelect) {
+          // Enable claim type select if court is selected
+          claimTypeSelect.disabled = false;
+          // If claim types haven't loaded yet, trigger change
+          if (!claimTypeSelect.options.length || claimTypeSelect.options.length === 1) {
+            courtSelect.dispatchEvent(new Event('change'));
+          }
+        }
+        
+        // Set claim type after a delay to allow options to load
+        if (claimTypeSelect && claimTypeId) {
+          setTimeout(function() {
+            if (claimTypeSelect.value !== claimTypeId) {
+              claimTypeSelect.value = claimTypeId;
+            }
+          }, 500);
+        }
+        
+        // Enable chat if there's an active claim
+        const chatInput = document.getElementById("chatInput");
+        const chatForm = document.getElementById("chatForm");
+        const chatDisabledMsg = document.getElementById("chatDisabledMsg");
+        if (chatInput) {
+          chatInput.disabled = false;
+        }
+        if (chatForm && chatForm.querySelector("button[type='submit']")) {
+          chatForm.querySelector("button[type='submit']").disabled = false;
+        }
+        if (chatDisabledMsg) {
+          chatDisabledMsg.style.display = "none";
+        }
+      }
+    }
+
+    // ===== New Claim Button - Clear form and start fresh =====
+    const newClaimBtn = document.getElementById("newClaimBtn");
+    if (newClaimBtn) {
+      newClaimBtn.addEventListener("click", function() {
+        // Clear all form fields first
+        const titleInput = document.getElementById("title");
+        const plaintiffName = document.getElementById("plaintiff_name");
+        const plaintiffId = document.getElementById("plaintiff_id");
+        const defendantName = document.getElementById("defendant_name");
+        const defendantId = document.getElementById("defendant_id");
+        const description = document.getElementById("description");
+        const sourceFile = document.querySelector('input[name="source_file"]');
+        const courtSelect = document.getElementById("courtSelect");
+        const claimTypeSelect = document.getElementById("claimTypeSelect");
+        const claimTypeOther = document.getElementById("claimTypeOther");
+
+        if (titleInput) titleInput.value = "";
+        if (plaintiffName) plaintiffName.value = "";
+        if (plaintiffId) plaintiffId.value = "";
+        if (defendantName) defendantName.value = "";
+        if (defendantId) defendantId.value = "";
+        if (description) description.value = "";
+        if (sourceFile) sourceFile.value = "";
+        if (courtSelect) courtSelect.value = "";
+        if (claimTypeSelect) {
+          claimTypeSelect.value = "";
+          claimTypeSelect.disabled = true;
+        }
+        if (claimTypeOther) {
+          claimTypeOther.value = "";
+          claimTypeOther.style.display = "none";
+        }
+
+        // Clear draft box and show "no draft" message
+        const draftContainer = document.getElementById("draftContainer");
+        if (draftContainer) {
+          draftContainer.innerHTML = '<p class="cb-muted mb-0" id="noDraftMsg">אין טיוטה פעילה. צרו אחת בטופס למעלה.</p>';
+        }
+
+        // Clear chat box completely
+        if (chatBox) {
+          chatBox.innerHTML = "";
+          chatBox.setAttribute("data-has-claim", "0");
+        }
+
+        // Disable chat
+        if (chatInput) {
+          chatInput.disabled = true;
+          chatInput.value = "";
+        }
+        if (chatForm && chatForm.querySelector("button[type='submit']")) {
+          chatForm.querySelector("button[type='submit']").disabled = true;
+        }
+
+        // Show disabled message in chat
+        const chatDisabledMsg = document.getElementById("chatDisabledMsg");
+        if (!chatDisabledMsg) {
+          const disabledMsg = document.createElement("p");
+          disabledMsg.className = "cb-muted mt-2";
+          disabledMsg.id = "chatDisabledMsg";
+          disabledMsg.textContent = "צרו טיוטה כדי להפעיל צ׳אט.";
+          if (chatForm && chatForm.parentNode) {
+            chatForm.parentNode.insertBefore(disabledMsg, chatForm.nextSibling);
+          }
+        } else {
+          chatDisabledMsg.style.display = "block";
+        }
+
+        // Clear claim ID
+        if (claimIdEl) claimIdEl.value = "";
+
+        // Reload page without claim parameter to get fresh state
+        // This ensures the server returns empty state
+        window.location.href = window.location.pathname;
       });
     }
   });

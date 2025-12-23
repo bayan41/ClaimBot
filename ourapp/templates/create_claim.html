@@ -1,14 +1,14 @@
 {% extends "base_layout.html" %}
-{% block title %}ClaimBot - New Claim{% endblock %}
+{% block title %}ClaimBot - יצירת כתב טענות חדש{% endblock %}
 {% block content %}
-  <div class="cb-hero mb-4">
-    <h3 class="cb-heading mb-2">Create a new pleading</h3>
+  <div class="cb-hero mb-4" dir="rtl">
+    <h3 class="cb-heading mb-2">יצירת כתב טענות חדש</h3>
     <p class="cb-muted mb-0">
-      Choose court and claim type, then fill the required parameters. ClaimBot will draft it for you.
+      בחר בית משפט וסוג כתב טענות, ואז מלא את הפרמטרים הנדרשים. ClaimBot יכין עבורך טיוטה.
     </p>
   </div>
 
-  <div class="cb-card">
+  <div class="cb-card" dir="rtl">
     {% if error %}
     <div class="alert alert-danger">{{ error }}</div>
     {% endif %}
@@ -17,9 +17,9 @@
       {% csrf_token %}
       <div class="cb-grid">
         <div class="form-group">
-          <label for="court">Court</label>
+          <label for="court">בית משפט</label>
           <select class="cb-select" id="court" name="court" onchange="this.form.submit()">
-            <option value="">Select court...</option>
+            <option value="">בחר בית משפט...</option>
             {% for court in courts %}
             <option value="{{ court.id }}" {% if selected_court and court.id == selected_court.id %}selected{% endif %}>
               {{ court.name }}
@@ -29,9 +29,9 @@
         </div>
 
         <div class="form-group">
-          <label for="claim_type">Claim type</label>
+          <label for="claim_type">סוג כתב טענות</label>
           <select class="cb-select" id="claim_type" name="claim_type" onchange="this.form.submit()">
-            <option value="">Select claim type...</option>
+            <option value="">בחר סוג כתב טענות...</option>
             {% for ct in claim_types %}
             <option value="{{ ct.id }}" {% if selected_claim_type and ct.id == selected_claim_type.id %}selected{% endif %}>
               {{ ct.name }}
@@ -41,20 +41,20 @@
         </div>
 
         <div class="form-group">
-          <label for="title">Document title</label>
+          <label for="title">כותרת המסמך</label>
           <input
             type="text"
             class="cb-input"
             id="title"
             name="title"
-            placeholder="e.g. Claim vs. Insurance Company X"
+            placeholder="למשל: תביעה נגד חברת ביטוח X"
           />
         </div>
       </div>
 
       {% if parameters %}
       <hr />
-      <h5 class="cb-heading mb-3">Parameters</h5>
+      <h5 class="cb-heading mb-3">פרמטרים</h5>
       {% for param in parameters %}
       <div class="form-group">
         <label for="param_{{ param.id }}">
@@ -74,11 +74,11 @@
       {% endfor %}
 
       <button type="submit" class="btn cb-btn-primary mt-3">
-        Draft with ClaimBot
+        יצירת טיוטה עם ClaimBot
       </button>
       {% else %}
       <p class="cb-muted mt-3">
-        Select a court and claim type to view the required parameters.
+        בחר בית משפט וסוג כתב טענות כדי לראות את הפרמטרים הנדרשים.
       </p>
       {% endif %}
     </form>
